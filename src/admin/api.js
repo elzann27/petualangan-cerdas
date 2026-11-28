@@ -41,3 +41,14 @@ export async function uploadImage(file) {
   ck(await sb.storage.from('question-images').upload(path, file, { contentType: file.type }))
   return sb.storage.from('question-images').getPublicUrl(path).data.publicUrl
 }
+
+// Mengambil seluruh hasil permainan untuk admin
+export async function loadQuizResults() {
+  const { data, error } = await sb
+    .from('quiz_results')
+    .select('*')
+    .order('created_at', { ascending: false })
+
+  if (error) throw error
+  return data || []
+}
