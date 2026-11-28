@@ -7,7 +7,7 @@ const ADMIN_USERNAME = 'admin'
 
 // Gunakan email akun admin yang sudah terdaftar
 // di Supabase Authentication.
-const ADMIN_EMAIL = 'aanfauzan39@gmail.com'
+const ADMIN_EMAIL = 'admin@petualangancerdas.com'
 
 // Memeriksa status login dan hak akses admin
 export function useAdmin() {
