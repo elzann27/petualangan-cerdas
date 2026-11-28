@@ -2,14 +2,11 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
 
-// KONFIGURASI LOGIN ADMIN
+// KONFIGURASI ADMIN
 const ADMIN_USERNAME = 'admin'
-
-// Gunakan email akun admin yang sudah terdaftar
-// di Supabase Authentication.
 const ADMIN_EMAIL = 'admin@petualangancerdas.com'
 
-// Memeriksa status login dan hak akses admin
+// MEMERIKSA LOGIN DAN HAK AKSES ADMIN
 export function useAdmin() {
   const [st, setSt] = useState({
     loading: true,
@@ -75,17 +72,28 @@ export function useAdmin() {
   return st
 }
 
-// LOGIN MENGGUNAKAN USERNAME DAN PASSWORD
+// LOGIN ADMIN: USERNAME ATAU EMAIL
 export async function signIn(username, password) {
-  if (username.trim().toLowerCase() !== ADMIN_USERNAME) {
+  if (!supabase) {
+    return {
+      error: new Error('Supabase belum dikonfigurasi.')
+    }
+  }
+
+  const login = username.trim().toLowerCase()
+
+  if (
+    login !== ADMIN_USERNAME &&
+    login !== ADMIN_EMAIL.toLowerCase()
+  ) {
     return {
       error: new Error('Username atau kata sandi salah.')
     }
   }
 
-  if (!supabase) {
+  if (!password) {
     return {
-      error: new Error('Supabase belum dikonfigurasi.')
+      error: new Error('Kata sandi wajib diisi.')
     }
   }
 
@@ -98,5 +106,6 @@ export async function signIn(username, password) {
 // LOGOUT ADMIN
 export async function signOut() {
   if (!supabase) return
+
   return await supabase.auth.signOut()
 }
