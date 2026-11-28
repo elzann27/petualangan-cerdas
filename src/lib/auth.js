@@ -1,6 +1,15 @@
+
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
 
+// KONFIGURASI LOGIN ADMIN
+const ADMIN_USERNAME = 'admin'
+
+// Gunakan email akun admin yang sudah terdaftar
+// di Supabase Authentication.
+const ADMIN_EMAIL = 'emailadmin@gmail.com'
+
+// Memeriksa status login dan hak akses admin
 export function useAdmin() {
   const [st, setSt] = useState({
     loading: true,
@@ -10,48 +19,84 @@ export function useAdmin() {
 
   useEffect(() => {
     if (!supabase) {
-      setSt({ loading: false, session: null, isAdmin: false })
+      setSt({
+        loading: false,
+        session: null,
+        isAdmin: false
+      })
       return
     }
 
-    const chk = async s => {
-      if (!s) {
-        setSt({ loading: false, session: null, isAdmin: false })
+    let active = true
+
+    const chk = async (session) => {
+      if (!session) {
+        if (active) {
+          setSt({
+            loading: false,
+            session: null,
+            isAdmin: false
+          })
+        }
         return
       }
 
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('admins')
         .select('user_id')
-        .eq('user_id', s.user.id)
+        .eq('user_id', session.user.id)
         .maybeSingle()
 
-      setSt({
-        loading: false,
-        session: s,
-        isAdmin: !!data
-      })
+      if (active) {
+        setSt({
+          loading: false,
+          session,
+          isAdmin: !error && !!data
+        })
+      }
     }
 
-    supabase.auth.getSession().then(({ data }) => chk(data.session))
+    supabase.auth.getSession().then(({ data }) => {
+      chk(data.session)
+    })
 
     const { data: sub } = supabase.auth.onAuthStateChange(
-      (_e, s) => chk(s)
+      (_event, session) => {
+        chk(session)
+      }
     )
 
-    return () => sub.subscription.unsubscribe()
+    return () => {
+      active = false
+      sub.subscription.unsubscribe()
+    }
   }, [])
 
   return st
 }
 
-export const signIn = (username, password) => {
-  const email = `${username.trim().toLowerCase()}@petualangan-cerdas.com`
+// LOGIN MENGGUNAKAN USERNAME DAN PASSWORD
+export async function signIn(username, password) {
+  if (username.trim().toLowerCase() !== ADMIN_USERNAME) {
+    return {
+      error: new Error('Username atau kata sandi salah.')
+    }
+  }
 
-  return supabase.auth.signInWithPassword({
-    email,
+  if (!supabase) {
+    return {
+      error: new Error('Supabase belum dikonfigurasi.')
+    }
+  }
+
+  return await supabase.auth.signInWithPassword({
+    email: ADMIN_EMAIL,
     password
   })
 }
 
-export const signOut = () => supabase.auth.signOut()
+// LOGOUT ADMIN
+export async function signOut() {
+  if (!supabase) return
+  return await supabase.auth.signOut()
+}
