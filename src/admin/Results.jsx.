@@ -1,1 +1,83 @@
 
+import { useEffect, useState } from 'react'
+import { loadQuizResults } from './api.js'
+
+export default function Results() {
+  const [rows, setRows] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [err, setErr] = useState('')
+
+  async function reload() {
+    setLoading(true)
+    setErr('')
+
+    try {
+      setRows(await loadQuizResults())
+    } catch (e) {
+      setErr(e.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => {
+    reload()
+  }, [])
+
+  return (
+    <section>
+      <h2>📊 Hasil Permainan Pemain</h2>
+
+      <button className="b g" onClick={reload}>
+        🔄 Refresh Data
+      </button>
+
+      {loading && <p>Memuat hasil...</p>}
+      {err && <p className="err">{err}</p>}
+
+      {!loading && !err && (
+        <>
+          <h3>Total pemain: {rows.length}</h3>
+
+          {rows.length === 0 ? (
+            <p>Belum ada hasil permainan.</p>
+          ) : (
+            <div style={{ overflowX: 'auto' }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Karakter</th>
+                    <th>Kerajaan</th>
+                    <th>Level</th>
+                    <th>Benar</th>
+                    <th>Total Soal</th>
+                    <th>Bintang</th>
+                    <th>Tanggal</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {rows.map(r => (
+                    <tr key={r.id}>
+                      <td>{r.player_name}</td>
+                      <td>{r.character_name}</td>
+                      <td>{r.kingdom_name}</td>
+                      <td>{r.level_number}</td>
+                      <td>{r.correct_count}</td>
+                      <td>{r.total_questions}</td>
+                      <td>⭐ {r.score_stars}</td>
+                      <td>
+                        {new Date(r.created_at).toLocaleString('id-ID')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  )
+}
