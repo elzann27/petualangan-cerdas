@@ -8,3 +8,12 @@
 .adm .card{border:2px solid #eee3ff;border-radius:18px;padding:14px;margin:12px 0}.adm .q{background:#f7f2ff;border-radius:14px;padding:12px;margin:10px 0}
 .adm .item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:2px dashed #e5ddf7;padding:8px 0}
 .adm .tag{display:inline-block;background:#e8f7e8;border-radius:14px;padding:4px 10px;margin:3px}.adm .err{color:#b3261e;font-weight:700}.adm .wm{font-size:12px;opacity:.7;text-align:center;margin-top:20px}
+
+/* Ringkasan nilai dan rincian jawaban pemain */
+.result-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.result-summary>div{background:#f3f0ff;border:1px solid #e5ddff;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:4px}
+.result-summary strong{font-size:28px;color:#5635a5}.result-summary span{font-size:13px;color:#5d5870}
+.answer-detail{margin-top:22px;padding:16px;border:1px solid #ddd5f5;border-radius:14px;background:#fff}
+.answer-detail-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.answer-correct{color:#16803c}.answer-wrong{color:#c0392b}
+@media(max-width:600px){.result-summary{grid-template-columns:1fr 1fr}.answer-detail{padding:10px}}

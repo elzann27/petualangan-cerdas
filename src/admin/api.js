@@ -126,7 +126,7 @@ export async function uploadImage(file) {
   return sb.storage.from('question-images').getPublicUrl(path).data.publicUrl
 }
 
-// Menyimpan hasil permainan pemain
+// Menyimpan nilai akhir sekaligus rincian jawaban setiap soal.
 export async function saveQuizResult(result) {
   const payload = {
     player_name: String(result.player_name || '').trim(),
@@ -140,35 +140,57 @@ export async function saveQuizResult(result) {
   }
 
   if (
-    !payload.player_name ||
-    !payload.character_name ||
-    !payload.kingdom_id ||
+    !payload.player_name || !payload.character_name || !payload.kingdom_id ||
     !Number.isInteger(payload.level_number) ||
     !Number.isInteger(payload.correct_count) ||
     !Number.isInteger(payload.total_questions) ||
     !Number.isInteger(payload.score_stars) ||
-    payload.total_questions <= 0 ||
-    payload.correct_count < 0 ||
+    payload.total_questions <= 0 || payload.correct_count < 0 ||
     payload.correct_count > payload.total_questions
   ) {
     throw new Error('Data hasil permainan tidak valid.')
   }
 
-  const { error } = await sb
+  const { data: saved, error } = await sb
     .from('quiz_results')
     .insert(payload)
+    .select('id')
+    .single()
 
   if (error) throw error
+
+  const answers = (Array.isArray(result.answers) ? result.answers : []).map((a, i) => ({
+    result_id: saved.id,
+    question_number: Number(a.question_number || i + 1),
+    question_text: String(a.question_text || `Soal ${i + 1}`),
+    player_answer: String(a.player_answer || 'Tidak ada jawaban'),
+    correct_answer: String(a.correct_answer || ''),
+    is_correct: Boolean(a.is_correct)
+  }))
+
+  if (answers.length) {
+    const { error: answerError } = await sb
+      .from('quiz_result_answers')
+      .insert(answers)
+    if (answerError) throw answerError
+  }
+
+  return saved
 }
 
-// Mengambil hasil permainan untuk Panel Admin
+// Mengambil hasil permainan beserta detail jawaban untuk Panel Admin.
 export async function loadQuizResults() {
   const { data, error } = await sb
     .from('quiz_results')
-    .select('*')
+    .select('*, quiz_result_answers(*)')
     .order('created_at', { ascending: false })
 
   if (error) throw error
 
-  return data || []
+  return (data || []).map(row => ({
+    ...row,
+    quiz_result_answers: (row.quiz_result_answers || []).sort(
+      (a, b) => a.question_number - b.question_number
+    )
+  }))
 }

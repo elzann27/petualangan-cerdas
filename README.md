@@ -71,3 +71,12 @@ Admin: `https://alamat-anda.vercel.app/#/admin`.
 `npm run build` dan `npm run test:smoke` dapat dijalankan otomatis. Setelah Supabase terhubung, uji manual:
 login admin → tambah materi (draft) → pemain tidak melihatnya → publikasikan → muncul di game setelah muat ulang →
 edit → hapus → ekspor/impor JSON → coba buka `#/admin` tanpa login (harus ditolak) → pastikan bintang lama tetap ada.
+
+## Laporan nilai dan jawaban pemain
+
+1. Jalankan `supabase/04_hasil_jawaban.sql` di Supabase SQL Editor setelah skema dan RLS utama selesai.
+2. Pastikan akun yang digunakan untuk masuk ke panel admin sudah terdaftar pada tabel `public.admins`.
+3. Deploy ulang project. Saat pemain menyelesaikan satu level, aplikasi menyimpan ringkasan nilai dan detail jawaban ke `quiz_results` serta `quiz_result_answers`.
+4. Buka `#/admin` lalu pilih tab **Hasil Pemain**. Klik **Lihat jawaban** pada salah satu permainan untuk melihat jawaban pemain, kunci jawaban, dan status benar/salah.
+
+Hasil permainan yang tersimpan sebelum fitur rincian jawaban dipasang tetap dapat dilihat nilai ringkasnya; rincian jawaban lama tidak dapat dibuat kembali karena jawaban per soal belum direkam.
