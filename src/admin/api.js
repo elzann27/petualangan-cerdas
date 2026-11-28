@@ -42,13 +42,38 @@ export async function uploadImage(file) {
   return sb.storage.from('question-images').getPublicUrl(path).data.publicUrl
 }
 
-// Mengambil seluruh hasil permainan untuk admin
-export async function loadQuizResults() {
-  const { data, error } = await sb
+// Menyimpan hasil permainan pemain ke Supabase
+export async function saveQuizResult(result) {
+  const payload = {
+    player_name: String(result.player_name || '').trim(),
+    character_name: String(result.character_name || '').trim(),
+    kingdom_id: String(result.kingdom_id || ''),
+    kingdom_name: String(result.kingdom_name || ''),
+    level_number: Number(result.level_number),
+    correct_count: Number(result.correct_count),
+    total_questions: Number(result.total_questions),
+    score_stars: Number(result.score_stars)
+  }
+
+  if (
+    !payload.player_name ||
+    !payload.character_name ||
+    !payload.kingdom_id ||
+    !Number.isInteger(payload.level_number) ||
+    !Number.isInteger(payload.correct_count) ||
+    !Number.isInteger(payload.total_questions) ||
+    !Number.isInteger(payload.score_stars) ||
+    payload.total_questions <= 0 ||
+    payload.correct_count < 0 ||
+    payload.correct_count > payload.total_questions
+  ) {
+    throw new Error('Data hasil permainan tidak valid.')
+  }
+
+  const { error } = await sb
     .from('quiz_results')
-    .select('*')
-    .order('created_at', { ascending: false })
+    .insert(payload)
 
   if (error) throw error
-  return data || []
 }
+
