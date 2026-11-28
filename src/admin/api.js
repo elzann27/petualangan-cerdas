@@ -41,7 +41,6 @@ export async function uploadImage(file) {
   ck(await sb.storage.from('question-images').upload(path, file, { contentType: file.type }))
   return sb.storage.from('question-images').getPublicUrl(path).data.publicUrl
 }
-
 // Menyimpan hasil permainan pemain ke Supabase
 export async function saveQuizResult(result) {
   const payload = {
