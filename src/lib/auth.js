@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
 
-// Status admin ditentukan DATABASE (tabel admins + RLS).
 export function useAdmin() {
   const [st, setSt] = useState({
     loading: true,
@@ -17,11 +16,8 @@ export function useAdmin() {
 
     const chk = async s => {
       if (!s) {
-        return setSt({
-          loading: false,
-          session: null,
-          isAdmin: false
-        })
+        setSt({ loading: false, session: null, isAdmin: false })
+        return
       }
 
       const { data } = await supabase
@@ -49,7 +45,6 @@ export function useAdmin() {
   return st
 }
 
-// Username dipetakan ke email internal untuk Supabase Auth.
 export const signIn = (username, password) => {
   const email = `${username.trim().toLowerCase()}@petualangan-cerdas.com`
 
