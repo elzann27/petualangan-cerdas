@@ -126,7 +126,7 @@ export async function uploadImage(file) {
   return sb.storage.from('question-images').getPublicUrl(path).data.publicUrl
 }
 
-// Menyimpan nilai akhir sekaligus rincian jawaban setiap soal.
+// Menyimpan nilai dan rincian jawaban pemain
 export async function saveQuizResult(result) {
   const payload = {
     player_name: String(result.player_name || '').trim(),
@@ -140,12 +140,15 @@ export async function saveQuizResult(result) {
   }
 
   if (
-    !payload.player_name || !payload.character_name || !payload.kingdom_id ||
+    !payload.player_name ||
+    !payload.character_name ||
+    !payload.kingdom_id ||
     !Number.isInteger(payload.level_number) ||
     !Number.isInteger(payload.correct_count) ||
     !Number.isInteger(payload.total_questions) ||
     !Number.isInteger(payload.score_stars) ||
-    payload.total_questions <= 0 || payload.correct_count < 0 ||
+    payload.total_questions <= 0 ||
+    payload.correct_count < 0 ||
     payload.correct_count > payload.total_questions
   ) {
     throw new Error('Data hasil permainan tidak valid.')
@@ -172,25 +175,37 @@ export async function saveQuizResult(result) {
     const { error: answerError } = await sb
       .from('quiz_result_answers')
       .insert(answers)
+
     if (answerError) throw answerError
   }
 
   return saved
 }
 
-// Mengambil hasil permainan beserta detail jawaban untuk Panel Admin.
+// Mengambil hasil pemain tanpa membutuhkan relasi otomatis Supabase
 export async function loadQuizResults() {
-  const { data, error } = await sb
+  const { data: results, error: resultError } = await sb
     .from('quiz_results')
-    .select('*, quiz_result_answers(*)')
+    .select('*')
     .order('created_at', { ascending: false })
 
-  if (error) throw error
+  if (resultError) throw resultError
 
-  return (data || []).map(row => ({
-    ...row,
-    quiz_result_answers: (row.quiz_result_answers || []).sort(
-      (a, b) => a.question_number - b.question_number
+  if (!results || results.length === 0) {
+    return []
+  }
+
+  const { data: answers, error: answerError } = await sb
+    .from('quiz_result_answers')
+    .select('*')
+    .order('question_number', { ascending: true })
+
+  if (answerError) throw answerError
+
+  return results.map(result => ({
+    ...result,
+    quiz_result_answers: (answers || []).filter(
+      answer => String(answer.result_id) === String(result.id)
     )
   }))
 }
