@@ -31,11 +31,14 @@ export default function Panel() {
   return (
     <div className="adm">
       <div className="box wide">
+
         <div className="bar">
           <h2>Panel Admin – Petualangan Cerdas</h2>
           <span>
             <a href="#/">Game</a>
-            <button className="b" onClick={signOut}>Keluar</button>
+            <button className="b" onClick={signOut}>
+              Keluar
+            </button>
           </span>
         </div>
 
@@ -44,7 +47,10 @@ export default function Panel() {
             <button
               key={k}
               className={'b ' + (tab === k ? 'g' : '')}
-              onClick={() => setTab(k)}
+              onClick={() => {
+                setTab(k)
+                setErr('')
+              }}
             >
               {n}
             </button>
@@ -69,6 +75,7 @@ export default function Panel() {
           Created by Ahmad Fauzan · © 2026 Ahmad Fauzan.
           All Rights Reserved.
         </p>
+
       </div>
     </div>
   )
