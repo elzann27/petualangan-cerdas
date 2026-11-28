@@ -2,11 +2,9 @@
 import { useEffect, useState } from 'react'
 import { supabase } from './supabase.js'
 
-// KONFIGURASI ADMIN
 const ADMIN_USERNAME = 'admin'
 const ADMIN_EMAIL = 'admin@petualangancerdas.com'
 
-// MEMERIKSA LOGIN DAN HAK AKSES ADMIN
 export function useAdmin() {
   const [st, setSt] = useState({
     loading: true,
@@ -72,7 +70,6 @@ export function useAdmin() {
   return st
 }
 
-// LOGIN ADMIN: USERNAME ATAU EMAIL
 export async function signIn(username, password) {
   if (!supabase) {
     return {
@@ -91,21 +88,13 @@ export async function signIn(username, password) {
     }
   }
 
-  if (!password) {
-    return {
-      error: new Error('Kata sandi wajib diisi.')
-    }
-  }
-
   return await supabase.auth.signInWithPassword({
     email: ADMIN_EMAIL,
     password
   })
 }
 
-// LOGOUT ADMIN
 export async function signOut() {
   if (!supabase) return
-
   return await supabase.auth.signOut()
 }
